@@ -52,7 +52,13 @@ fn trap_focus(ev: &KeyboardEvent, modal: &Element) {
 }
 
 #[component]
-pub fn ImageModal(images: &'static [WorkSample], index: RwSignal<Option<usize>>) -> impl IntoView {
+pub fn ImageModal(
+    images: &'static [WorkSample],
+    index: RwSignal<Option<usize>>,
+    /// Accessible name of the dialog.
+    #[prop(default = "Work samples gallery")]
+    label: &'static str,
+) -> impl IntoView {
     let len = images.len();
     let close_button = NodeRef::<html::Button>::new();
     let modal = NodeRef::<html::Div>::new();
@@ -81,14 +87,30 @@ pub fn ImageModal(images: &'static [WorkSample], index: RwSignal<Option<usize>>)
         dom::set_body_scroll_locked(false);
     });
 
-    // Lock scrolling while open and return focus to the thumbnail on close.
-    Effect::new(move |previous_index: Option<Option<usize>>| {
+    // Lock scrolling while open and return focus to a thumbnail on close: the
+    // last image shown, or, when it has no thumbnail on the page (the Apps hero
+    // previews only a few screenshots), the one that opened the gallery.
+    // State: (index on the previous run, index the gallery was opened at).
+    Effect::new(move |previous: Option<(Option<usize>, Option<usize>)>| {
         let current = index.get();
         dom::set_body_scroll_locked(current.is_some());
-        if let (Some(Some(was_open)), None) = (previous_index, current) {
-            dom::focus_id(&trigger_id(was_open));
+        let (was_open, opened_at) = previous.unwrap_or_default();
+        if let (Some(last), None) = (was_open, current) {
+            if let Some(id) = [Some(last), opened_at]
+                .into_iter()
+                .flatten()
+                .map(trigger_id)
+                .find(|id| dom::has_id(id))
+            {
+                dom::focus_id(&id);
+            }
         }
-        current
+        let opened_at = match (was_open, current) {
+            (None, Some(i)) => Some(i),
+            (_, Some(_)) => opened_at,
+            (_, None) => None,
+        };
+        (current, opened_at)
     });
 
     // Move focus into the modal once its close button exists.
@@ -105,7 +127,7 @@ pub fn ImageModal(images: &'static [WorkSample], index: RwSignal<Option<usize>>)
                 class="image-modal"
                 role="dialog"
                 aria-modal="true"
-                aria-label="Work samples gallery"
+                aria-label=label
                 node_ref=modal
                 on:click=move |ev| {
                     let on_backdrop = ev

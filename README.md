@@ -4,7 +4,7 @@ Personal portfolio of Dogu Bolut, Software Developer, rebuilt as a [Leptos](http
 
 This repository used to hold the original plain HTML/CSS/JavaScript version of the site. It was replaced by this Rust rebuild; the original is preserved in git history at commit `14ff382`.
 
-All application code is Rust. The only JavaScript in `dist/` is the loader that Trunk and wasm-bindgen generate. The 7 game privacy-policy pages stay as static HTML so that Google Play's links and crawlers work without WASM.
+All application code is Rust. The only JavaScript in `dist/` is the loader that Trunk and wasm-bindgen generate. The 8 privacy-policy pages (7 games and the Servis Takip app) stay as static HTML so that Google Play's links and crawlers work without WASM.
 
 ## Prerequisites
 
@@ -80,6 +80,17 @@ done
 
 Pages fetched this way are the original design, with its old scripts and stylesheets. The committed pages were rebuilt from them (see "Privacy pages" under Decisions), and `public/assets/css/legal.css` is written for this project, not fetched.
 
+## Adding a mobile app
+
+The Apps page (`/apps`) is driven entirely by `APPS` in `src/data.rs`, so a new app needs no new markup:
+
+1. Append a `MobileApp` to `APPS`: name, tag, platform line, tagline, description, store URL, highlights (a Font Awesome icon and a line each), its own stack, and its screenshots. List only what that app was actually built with.
+2. Put its screenshots in `public/assets/img/apps/<slug>/`. Store screenshots are resized to 720×1280 and saved as WebP (`sips -Z 1280`, then `cwebp -q 88`). The hero previews the first `STORE_PREVIEW` (3), and the gallery holds them all.
+3. If it has a privacy policy, copy `public/assets/pages/privacy/servistakip.html` (its back button goes to `/apps`) and set `privacy` to its path.
+4. Merge any new chips into `APPS_TECH`, the page-wide Tech Stack.
+
+With two or more apps, the hero listing gains an icon switcher, and the home stat and showcase caption count them ("2 mobile apps").
+
 ## Project layout
 
 - `src/data.rs`: all content as typed constants
@@ -98,7 +109,7 @@ Pages fetched this way are the original design, with its old scripts and stylesh
 - **Extra dependency:** `send_wrapper` lets the non-`Send` `IntersectionObserver` and its `Closure` be held by Leptos's `on_cleanup`.
 
 **Privacy pages**
-- **Redesign:** the 7 game privacy pages were rebuilt to match the site, and they're still plain static HTML with no scripts, so Google Play's links and crawlers work without WASM. Each page now has:
+- **Redesign:** the 7 game privacy pages were rebuilt to match the site (the later Servis Takip page follows the same design, opens in Turkish, and its button is "Back to Apps"), and they're still plain static HTML with no scripts, so Google Play's links and crawlers work without WASM. Each page now has:
   - the site's top bar ("Portfolio" brand and an outline "Back to Games" button)
   - a hero with the game's cover, name, last-updated date and a "Free game" chip
   - English and Turkish tabs that show one language at a time, opening in English. The tabs are radio buttons styled with CSS (`:has(#lang-tr:checked)`), so they need no script; browsers without `:has` show both languages
@@ -117,13 +128,14 @@ Pages fetched this way are the original design, with its old scripts and stylesh
 - **One accent family:** Book Meeting is filled orange-red and Download CV is a pastel-orange outline, replacing the original blue and green. The submit button is a pill like every other CTA.
 - **Hero art:** the logo no longer pulses or hue-shifts, and it sits at 60% of a 360px square (280px on phones) with the tech icons on a ring around it, so they never overlap. The floating tech icons share one muted pastel orange and twinkle softly instead of using eight brand colours.
 - **Shared width:** every hero illustration is capped by `--hero-visual` (440px).
-- **Experience heroes:** the screenshot stack (Web), gameplay video (Games) and tilting illustration (ERP) are replaced by one shared app-window component, `Showcase`. Web shows a browser that cycles through the work samples; clicking it opens the image viewer. Games shows a library grid of all nine covers, each scrolling to its card. ERP shows the eight modules wired to one core, with a signal passing between them. The 42 MB `games-reel.mp4` and `erpwelcome.png` are no longer shipped; the originals are still in this repo's history (`14ff382`).
+- **Experience heroes:** the screenshot stack (Web), gameplay video (Games) and tilting illustration (ERP) are replaced by one shared app-window component, `Showcase`. Web shows a browser that cycles through the work samples; clicking it opens the image viewer. Games shows a library grid of all nine covers, each scrolling to its card. ERP shows the eight modules wired to one core, with a signal passing between them. Apps shows a Google Play-style listing: the app's icon and name, a store link and three screenshots that open the image viewer, plus an app switcher once there is more than one app. The 42 MB `games-reel.mp4` and `erpwelcome.png` are no longer shipped; the originals are still in this repo's history (`14ff382`).
 - **Warmer hero:** the blue glow in the hero background is gone.
 
 **Engagement hook**
-- **Progress tracker:** a floating pill (`ExploreTracker`) shows how many of the three experience pages the visitor has seen, with a step for each. Once all three are seen it becomes a "Seen it all? Let's talk" button to the booking link. Progress is kept in `localStorage` (`explored-v1`, in `src/progress.rs`); if storage is blocked, it only lasts for the visit.
+- **Progress tracker:** a floating pill (`ExploreTracker`) shows how many of the four experience pages the visitor has seen, with a step for each. Once all four are seen it becomes a "Seen it all? Let's talk" button to the booking link. Progress is kept in `localStorage` (`explored-v1`, in `src/progress.rs`); if storage is blocked, it only lasts for the visit.
 - **Next up:** each experience page ends with a card pointing to the next experience not yet seen, or the meeting and CV buttons once all are seen.
-- **Home tour card:** the home hero's main hook (`TourCard`). It lists the three experiences with their numbers, marks which are seen, and has one button that always leads to the next unseen page ("Start the tour", "Continue with Games", then the booking link). While the card is on screen the floating tracker hides, since it would say the same thing; an IntersectionObserver drives this.
+- **Apps as the fourth experience:** mobile apps have their own page instead of sharing Games, because their stack (Rust core, Jetpack Compose, Supabase) has nothing in common with the games' and each experience page ends in its own Tech Stack. It is last in `EXPERIENCES` because `explored-v1` stores seen pages by position: a returning visitor's `111` loads as `1110`, so the tour points them to Apps. With four cards, Experiences is a 2×2 grid; a row of four is too narrow for the stat and "Start here" markers inside the 1200px container.
+- **Home tour card:** the home hero's main hook (`TourCard`). It lists the four experiences with their numbers (2×2 on phones), marks which are seen, and has one button that always leads to the next unseen page ("Start the tour", "Continue with Games", then the booking link). While the card is on screen the floating tracker hides, since it would say the same thing; an IntersectionObserver drives this.
 - **Home proof:** an availability badge, a count chip on each experience card, a "Seen" marker, a "Start here" marker on the next unseen card, and a lead line under "Experiences".
 - **Netlify badge:** on the free plan, Netlify adds a "Powered by Netlify" iframe (`#nl-badge-frame`, 202×64) in the bottom-right corner. Only when it is present (`body:has(#nl-badge-frame)`), back-to-top moves up at every width, and on screens up to 768px the tracker moves up too.
 - **New copy:** the home description, the availability line and the tracker and Next up wording are new, not from the original site.

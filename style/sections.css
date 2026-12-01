@@ -20,9 +20,11 @@
 }
 
 /* Experiences */
+/* four experiences as 2×2: a row of four is too narrow for the stat and
+   "Start here" markers inside the 1200px container */
 .experience-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 28px;
 }
 

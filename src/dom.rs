@@ -94,7 +94,7 @@ pub fn track_glow(event: MouseEvent) {
         .and_then(|target| target.dyn_into::<Element>().ok())
         .and_then(|target| {
             target
-                .closest(".glow-link, .certificate-card")
+                .closest(".glow-link, .certificate-card, .app-card")
                 .ok()
                 .flatten()
         })

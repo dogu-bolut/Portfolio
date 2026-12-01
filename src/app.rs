@@ -8,7 +8,7 @@ use leptos_router::{
 
 use crate::components::{BackToTop, ExploreTracker, Footer, Navbar, SideMenu};
 use crate::dom;
-use crate::pages::{ErpPage, GamesPage, HomePage, NotFound, ThanksPage, WebPage};
+use crate::pages::{AppsPage, ErpPage, GamesPage, HomePage, NotFound, ThanksPage, WebPage};
 use crate::progress::Explored;
 
 const NAV_HEIGHT: f64 = 68.0;
@@ -100,6 +100,7 @@ fn Shell() -> impl IntoView {
                 <Route path=path!("/web") view=WebPage/>
                 <Route path=path!("/games") view=GamesPage/>
                 <Route path=path!("/erp") view=ErpPage/>
+                <Route path=path!("/apps") view=AppsPage/>
                 <Route path=path!("/thanks") view=ThanksPage/>
             </Routes>
         </main>

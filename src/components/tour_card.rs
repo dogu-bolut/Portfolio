@@ -29,7 +29,7 @@ fn track_visibility(card: &web_sys::HtmlDivElement, visible: RwSignal<bool>) {
     on_cleanup(move || keep_alive.0.disconnect());
 }
 
-/// Home hero hook: the three experiences as a numbered tour, with one
+/// Home hero hook: the experiences as a numbered tour, with one
 /// button that always points at the next thing worth seeing.
 #[component]
 pub fn TourCard() -> impl IntoView {

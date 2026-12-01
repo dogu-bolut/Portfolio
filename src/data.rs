@@ -92,6 +92,35 @@ pub struct Game {
 }
 
 #[derive(Clone, Copy)]
+pub struct AppHighlight {
+    pub icon: &'static str,
+    pub text: &'static str,
+}
+
+/// A published mobile app. The Apps page renders one card per entry in `APPS`,
+/// and its hero shows a store listing for whichever app is selected.
+#[derive(Clone, Copy)]
+pub struct MobileApp {
+    /// Card id on the Apps page, so a link can target `/apps#<slug>`.
+    pub slug: &'static str,
+    pub name: &'static str,
+    pub tag: &'static str,
+    /// Short line under the name in the hero listing.
+    pub platform: &'static str,
+    pub tagline: &'static str,
+    pub description: &'static str,
+    pub icon: &'static str,
+    pub store_url: &'static str,
+    /// Full path of the static legal page, rendered as the "Legal Info" pill.
+    pub privacy: Option<&'static str>,
+    pub highlights: &'static [AppHighlight],
+    /// What this app is built with; the page-wide `APPS_TECH` is the union.
+    pub stack: &'static [&'static str],
+    /// Store screenshots; the hero shows the first `STORE_PREVIEW`.
+    pub screenshots: &'static [WorkSample],
+}
+
+#[derive(Clone, Copy)]
 pub struct ErpModule {
     pub icon: &'static str,
     pub label: &'static str,
@@ -225,6 +254,12 @@ pub const NAV_ERP: &[NavLink] = &[
     nav("Tech Stack", "tech-stack"),
     nav("Contact", "contact"),
 ];
+pub const NAV_APPS: &[NavLink] = &[
+    nav("Home", "home"),
+    nav("Apps", "apps"),
+    nav("Tech Stack", "tech-stack"),
+    nav("Contact", "contact"),
+];
 
 /// Link set for a pathname; unknown routes use the home set.
 pub fn nav_links(path: &str) -> &'static [NavLink] {
@@ -232,6 +267,7 @@ pub fn nav_links(path: &str) -> &'static [NavLink] {
         "/web" => NAV_WEB,
         "/games" => NAV_GAMES,
         "/erp" => NAV_ERP,
+        "/apps" => NAV_APPS,
         _ => NAV_HOME,
     }
 }
@@ -242,7 +278,7 @@ pub const HOME_INTRO: PageIntro = PageIntro {
     intro: "Hi, I'm ",
     highlight: "Dogu Bolut",
     title: "Software Developer",
-    description: "I build websites people use, games people play, and the ERP systems businesses run on. Everything here is real and live, so see it for yourself.",
+    description: "I build websites people use, games people play, mobile apps people rely on, and the ERP systems businesses run on. Everything here is real and live, so see it for yourself.",
 };
 
 pub const PROFILE_IMAGE: &str = "/assets/img/logofalan.png";
@@ -288,13 +324,13 @@ pub const ERP_SINCE: &str = "2024";
 
 pub const EXPERIENCES_HEADING: &str = "Experiences";
 pub const EXPERIENCES_SUBHEADING: &str =
-    "Three paths, one developer. See all three, then let's talk.";
+    "Four paths, one developer. See all four, then let's talk.";
 pub const SEEN_LABEL: &str = "Seen";
 pub const UP_NEXT_LABEL: &str = "Start here";
 
 // home hero tour card
 pub const TOUR_KICKER: &str = "The 2-minute tour";
-pub const TOUR_TITLE: &str = "Three worlds. Pick one, see all three.";
+pub const TOUR_TITLE: &str = "Four worlds. Pick one, see all four.";
 pub const TOUR_START: &str = "Start the tour";
 pub const TOUR_CONTINUE: &str = "Continue with";
 pub const TOUR_DONE: &str = "You've seen it all. Let's talk";
@@ -303,16 +339,27 @@ pub const TOUR_DONE: &str = "You've seen it all. Let's talk";
 pub const TRACKER_LABEL: &str = "Explored";
 pub const TRACKER_DONE: &str = "Seen it all? Let's talk";
 pub const NEXT_UP_KICKER: &str = "Keep exploring";
-pub const NEXT_UP_DONE_TITLE: &str = "You've seen all three. Let's work together.";
+pub const NEXT_UP_DONE_TITLE: &str = "You've seen all four. Let's work together.";
 pub const NEXT_UP_DONE_TEXT: &str =
-    "Web, games and ERP: if any of it fits what you're building, book a call or grab my CV.";
+    "Web, games, ERP and mobile apps: if any of it fits what you're building, book a call or grab my CV.";
 pub const LEARN_MORE: &str = "Learn more";
+
+/// "1 mobile app", "2 mobile apps": the count of `APPS`, worded.
+pub fn app_count(count: usize) -> String {
+    let noun = if count == 1 {
+        "mobile app"
+    } else {
+        "mobile apps"
+    };
+    format!("{count} {noun}")
+}
 
 /// Headline number for an experience, from the data it summarises.
 pub fn experience_stat(route: &str) -> String {
     match route {
         "/web" => format!("{} live websites", WEB_PROJECTS.len()),
         "/games" => format!("{} games", GAMES.len()),
+        "/apps" => app_count(APPS.len()),
         _ => format!("ERP since {ERP_SINCE}"),
     }
 }
@@ -341,6 +388,17 @@ pub const EXPERIENCES: &[Experience] = &[
         description: "Implement ERP systems to streamline business processes and efficiency.",
         image: "/assets/img/graphics-design.png",
         route: "/erp",
+    },
+    // Last on purpose: `progress.rs` stores seen pages by position, so a new
+    // experience goes at the end to keep returning visitors' progress valid.
+    Experience {
+        short: "Apps",
+        icon: "fa-solid fa-mobile-screen-button",
+        title: "Mobile Apps",
+        description:
+            "Building Android apps with a Rust core and a native Jetpack Compose interface.",
+        image: "/assets/img/mobile-apps.svg",
+        route: "/apps",
     },
 ];
 
@@ -505,12 +563,15 @@ pub const GAMES_INTRO: PageIntro = PageIntro {
     description: "Welcome to the games section of my portfolio! Here are games I’ve worked on, from small prototypes to complete projects. Each project reflects my passion for game development, creative problem-solving, and technical design. Feel free to explore and play!",
 };
 
+/// The one Google Play developer account behind both the games and the apps.
+const PLAY_DEVELOPER: SocialLink = SocialLink {
+    label: "Google Play developer page",
+    url: "https://play.google.com/store/apps/dev?id=7823482579787878315",
+    icon: "fa-brands fa-google-play",
+};
+
 pub const GAMES_HERO_LINKS: &[SocialLink] = &[
-    SocialLink {
-        label: "Google Play developer page",
-        url: "https://play.google.com/store/apps/dev?id=7823482579787878315",
-        icon: "fa-brands fa-google-play",
-    },
+    PLAY_DEVELOPER,
     SocialLink {
         label: "itch.io profile",
         url: "https://itch.io/profile/dogubolut",
@@ -738,6 +799,135 @@ pub const ERP_TECH: &[TechGroup] = &[
 
 pub const ERP_BLURB: &str = "I’m seeking opportunities to contribute my experience in ERP development, database management, and process optimization within a collaborative team.";
 
+// ---------------------------------------------------------------- apps
+
+pub const APPS_INTRO: PageIntro = PageIntro {
+    intro: "This section ",
+    highlight: "shows",
+    title: "My Apps",
+    description: "Welcome to the mobile apps section of my portfolio. Here are the apps I’ve designed, built, and published on Google Play, from the first idea to the store release. Each one starts from a real problem, and I care about a fast native interface, solid logic underneath, and respecting the people who use it.",
+};
+
+pub const APPS_HERO_LINKS: &[SocialLink] = &[PLAY_DEVELOPER];
+
+pub const APPS_SHOWCASE_TITLE: &str = "google play · apps";
+/// Screenshots shown in the hero listing; the gallery has them all.
+pub const STORE_PREVIEW: usize = 3;
+pub const APPS_HEADING: &str = "Apps";
+pub const GOOGLE_PLAY_LABEL: &str = "Google Play";
+pub const BUILT_WITH: &str = "Built with";
+pub const APP_GALLERY_LABEL: &str = "App screenshots gallery";
+
+pub const APPS: &[MobileApp] = &[MobileApp {
+    slug: "servistakip",
+    name: "Servis Takip",
+    tag: "Auto & Vehicles",
+    platform: "Android · Free · No ads",
+    tagline: "Inspection, insurance, tax and service dates for servis vans, all in one place.",
+    description: "An app for people who run personnel and school servis vans in Turkey. It tracks inspections, insurance, vehicle tax, maintenance and tires, reminds the driver before anything is due, and keeps income and expenses. All of the logic is written in Rust and shared with a native Jetpack Compose interface through UniFFI.",
+    icon: "/assets/img/servistakip.png",
+    store_url: "https://play.google.com/store/apps/details?id=com.dogubolut.servistakip",
+    privacy: Some("/assets/pages/privacy/servistakip"),
+    highlights: &[
+        AppHighlight {
+            icon: "fa-solid fa-gauge-high",
+            text: "The next job and the days or km left, at a glance",
+        },
+        AppHighlight {
+            icon: "fa-solid fa-bell",
+            text: "Reminders before inspection, insurance, tax and service dates",
+        },
+        AppHighlight {
+            icon: "fa-solid fa-camera",
+            text: "Reads a photo or PDF on the phone and fills in the form",
+        },
+        AppHighlight {
+            icon: "fa-solid fa-table-cells-large",
+            text: "Home-screen widgets for what's coming up",
+        },
+        AppHighlight {
+            icon: "fa-solid fa-cloud-arrow-up",
+            text: "Works offline; sync and a shared garage are optional",
+        },
+        AppHighlight {
+            icon: "fa-solid fa-file-pdf",
+            text: "Yearly PDF and Excel reports for the accountant",
+        },
+    ],
+    stack: &[
+        "Rust",
+        "Kotlin",
+        "Jetpack Compose",
+        "UniFFI",
+        "SQLite",
+        "Supabase",
+        "ML Kit",
+        "Claude Code",
+    ],
+    screenshots: &[
+        WorkSample {
+            src: "/assets/img/apps/servistakip/1-ozet.webp",
+            alt: "Summary: the next job and how many days are left",
+        },
+        WorkSample {
+            src: "/assets/img/apps/servistakip/2-yaklasanlar.webp",
+            alt: "Upcoming: every job in one list, this week, this month and later",
+        },
+        WorkSample {
+            src: "/assets/img/apps/servistakip/3-belgeden-doldur.webp",
+            alt: "Fill from a document: pick a photo of the registration",
+        },
+        WorkSample {
+            src: "/assets/img/apps/servistakip/4-gelir-gider.webp",
+            alt: "Income and expenses: who paid and who is late",
+        },
+        WorkSample {
+            src: "/assets/img/apps/servistakip/5-yillik-rapor.webp",
+            alt: "The yearly report, ready as a PDF",
+        },
+        WorkSample {
+            src: "/assets/img/apps/servistakip/6-bakim.webp",
+            alt: "Maintenance reminders by kilometre, with a plan for each model",
+        },
+        WorkSample {
+            src: "/assets/img/apps/servistakip/7-lastik.webp",
+            alt: "Summer and winter tires, tread depth and tire age",
+        },
+        WorkSample {
+            src: "/assets/img/apps/servistakip/8-yakit.webp",
+            alt: "Fuel consumption and cost per km",
+        },
+    ],
+}];
+
+pub const APPS_TECH: &[TechGroup] = &[
+    TechGroup {
+        heading: "Programming",
+        items: &["Rust", "Kotlin", "SQL"],
+    },
+    TechGroup {
+        heading: "Mobile & UI",
+        items: &[
+            "Jetpack Compose",
+            "Material 3",
+            "UniFFI",
+            "Glance",
+            "WorkManager",
+            "ML Kit",
+        ],
+    },
+    TechGroup {
+        heading: "Data & Sync",
+        items: &["SQLite", "Supabase", "PostgreSQL"],
+    },
+    TechGroup {
+        heading: "Tool & Deployment",
+        items: &["Claude Code", "Git", "GitHub Actions", "Google Play"],
+    },
+];
+
+pub const APPS_BLURB: &str = "I take apps from the first idea to the Google Play release: the logic, the interface, the backend and the store listing. If you’re building something mobile and need someone who can ship it end to end, let’s talk.";
+
 // ---------------------------------------------------------------- shared labels
 
 pub const TECH_STACK_HEADING: &str = "Tech Stack";
@@ -751,7 +941,9 @@ pub const NOT_FOUND_LINK: &str = "Back to Home";
 // ---------------------------------------------------------------- page meta
 
 pub const META_HOME: &str =
-    "Dogu Bolut — Software Developer. Web development, game development and ERP portfolio.";
+    "Dogu Bolut — Software Developer. Web development, game development, mobile apps and ERP portfolio.";
 pub const META_WEB: &str = "Web development portfolio of Dogu Bolut, Software Developer.";
 pub const META_GAMES: &str = "Game development portfolio of Dogu Bolut, Software Developer.";
 pub const META_ERP: &str = "ERP journey of Dogu Bolut, Software Developer.";
+pub const META_APPS: &str =
+    "Mobile apps by Dogu Bolut, Software Developer, published on Google Play.";
