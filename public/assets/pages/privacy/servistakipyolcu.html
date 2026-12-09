@@ -37,7 +37,7 @@
           </p>
           <h1>Servis Takip Yolcu</h1>
           <p class="legal-meta">
-            <span class="legal-chip"><i class="fa-regular fa-calendar" aria-hidden="true"></i> <strong>Son güncelleme:</strong> 3 Aralık 2026</span>
+            <span class="legal-chip"><i class="fa-regular fa-calendar" aria-hidden="true"></i> <strong>Son güncelleme:</strong> 8 Aralık 2026</span>
             <span class="legal-chip"><i class="fa-solid fa-van-shuttle" aria-hidden="true"></i> Android app by Dogu Bolut</span>
           </p>
         </div>
@@ -80,7 +80,10 @@
           kendi yolcu kaydınızı görür. Bilgileriniz üçüncü kişilerle paylaşılmaz veya satılmaz.</p>
           <h3>Bildirimler</h3>
           <p>Bildirim izni yalnızca servisiniz cevap vermeyen yolcunun nasıl sayılacağını değiştirdiğinde size haber
-          vermek için kullanılır.</p>
+          vermek için kullanılır. Bu haber, Google'ın Firebase Cloud Messaging hizmetiyle anında iletilir: sunucuda
+          telefonunuza ait bir bildirim anahtarı saklanır ve iletilen mesajda adınız ya da başka bir bilginiz bulunmaz,
+          yalnızca "kontrol et" işareti vardır; ayrıntıyı uygulama sunucudan kendisi alır. 60 gün boyunca yenilenmeyen
+          anahtarlar kendiliğinden silinir.</p>
           <h3>Reklam ve analiz</h3>
           <p>Uygulamada reklam, analiz veya takip aracı yoktur.</p>
           <h3 id="veri-silme">Verilerinizi silmek</h3>
@@ -93,7 +96,8 @@
           <p>6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında: adınız ve cevaplarınız, servis hizmetinin
           planlanması (sözleşmenin ifası ve meşru menfaat) amacıyla işlenir. Adınızı listeye ekleyen servis aracı sahibi
           bu veriler bakımından veri sorumlusudur; uygulama geliştiricisi hizmeti sağlar. Verileriniz yurt dışındaki
-          sunucularda (Supabase, Mumbai) saklanır. KVKK'nın 11. maddesindeki haklarınızı (bilgi talep etme, düzeltme,
+          sunucularda (Supabase, Mumbai) saklanır; bildirimleri iletmek için telefonunuzun bildirim anahtarı Google'a
+          (Google LLC, ABD) iletilir. KVKK'nın 11. maddesindeki haklarınızı (bilgi talep etme, düzeltme,
           silme, itiraz) servis aracı sahibine veya yukarıdaki e-posta adresine başvurarak kullanabilirsiniz.</p>
           <h3>Çocuklar</h3>
           <p>Okul servislerinde cevapları genellikle veliler verir. Çocuğunuzun adı servis aracı sahibi tarafından girilir;
@@ -124,7 +128,10 @@
           <p>Only the owner of your shuttle, the people they share it with, and the driver assigned to the van. Your
           phone sees only your own passenger entry. Nothing is shared with or sold to third parties.</p>
           <h3>Notifications</h3>
-          <p>Used only to tell you when your shuttle changes how a passenger who doesn't answer is counted.</p>
+          <p>Used only to tell you when your shuttle changes how a passenger who doesn't answer is counted. The news
+          arrives at once through Google's Firebase Cloud Messaging: the server keeps a notification token for your
+          phone, and the message carries no name or other detail, only a "check now" signal; the app then asks the
+          server itself. Tokens not renewed for 60 days are deleted automatically.</p>
           <h3>Ads and analytics</h3>
           <p>None.</p>
           <h3>Deleting your data</h3>
